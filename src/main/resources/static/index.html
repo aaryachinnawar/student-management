@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Management</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+    }
+    form {
+        background: white;
+        padding: 20px;
+        max-width: 400px;
+        margin: auto;
+        border-radius: 8px;
+    }
+    input, button {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+    }
+    button {
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    table {
+        margin-top: 30px;
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Student Management</h1>
+
+<form id="studentForm">
+    <input type="text" placeholder="First Name" id="firstName" required>
+    <input type="text" placeholder="Last Name" id="lastName" required>
+    <input type="email" placeholder="Email" id="email" required>
+    <input type="number" placeholder="Age" id="age">
+    <input type="text" placeholder="Course" id="course">
+    <button type="submit">Add Student</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Age</th><th>Course</th>
+        </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+</table>
+
+<script>
+const API = "http://localhost:8080/api/students";
+
+document.getElementById("studentForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const student = {
+        firstName: document.getElementById("firstName").value,
+        lastName: document.getElementById("lastName").value,
+        email: document.getElementById("email").value,
+        age: document.getElementById("age").value ? parseInt(document.getElementById("age").value) : null,
+        course: document.getElementById("course").value
+    };
+
+    fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(student)
+    }).then(res => {
+        if (res.ok) {
+            loadStudents();
+            this.reset();
+        } else {
+            alert("Error adding student");
+        }
+    }).catch(err => {
+        console.error("Error:", err);
+        alert("Failed to add student");
+    });
+});
+
+function loadStudents() {
+    fetch(API)
+        .then(res => res.json())
+        .then(data => {
+            const table = document.getElementById("studentTable");
+            table.innerHTML = "";
+            data.forEach(s => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${s.firstName} ${s.lastName}</td>
+                        <td>${s.email}</td>
+                        <td>${s.age ?? ""}</td>
+                        <td>${s.course ?? ""}</td>
+                    </tr>`;
+            });
+        });
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
